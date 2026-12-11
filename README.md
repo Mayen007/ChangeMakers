@@ -1,8 +1,8 @@
-# ChangeMakers - Community Empowerment Platform
+# ChangeMakers - Prototype Community Empowerment Platform
 
 ![ChangeMakers Logo](./static/img/changemakers-logo.png)
 
-A modern, responsive website for a non-profit organization dedicated to sustainable community development, education, and climate action initiatives. Built with performance optimization and user experience at its core.
+A responsive prototype for a community empowerment organization. The sample organization, statistics, testimonials, and several content sections are demonstration content; only the M-Pesa donation integration is a working backend feature.
 
 ## Table of Contents
 
@@ -44,7 +44,7 @@ The website features dynamic content presentation, donor engagement tools, and r
 ### **Enhanced Donation System**
 
 - **Interactive donation modal** with real-time impact preview
-- **Multiple payment options** (PayPal, Cards, Apple Pay, Google Pay, M-Pesa)
+- **M-Pesa prototype integration** (server credentials required)
 - **Recurring donation support** (one-time, monthly, yearly)
 - **Dynamic impact calculator** showing donation effects
 - **Smart preset amounts** with custom input option
@@ -219,12 +219,7 @@ ChangeMakers/
 - **Minimal HTTP requests** - Consolidated stylesheets and scripts
 
 ### **Performance Metrics**
-
-- **Lighthouse Score**: 95+ performance rating
-- **First Contentful Paint**: < 1.5s
-- **Largest Contentful Paint**: < 2.5s
-- **Cumulative Layout Shift**: < 0.1
-- **Mobile Performance**: Optimized for 3G networks
+Performance figures have not been measured for this prototype. Run your own browser audit before making availability claims.
 
 ## Technologies Used
 

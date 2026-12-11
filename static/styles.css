@@ -25,7 +25,7 @@
   --font-body: "Poppins", "Open Sans", sans-serif;
 
   /* Layout */
-  --transition: all 0.3s ease;
+  --transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   --border-radius: 0.5rem;
   --border-radius-lg: 1rem;
 
@@ -59,6 +59,42 @@ body {
   color: var(--gray-800);
   background-color: var(--gray-100);
   font-size: 16px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  transform: translateY(-200%);
+  padding: 0.75rem 1rem;
+  border-radius: var(--border-radius);
+  background: var(--white);
+  color: var(--gray-900);
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.prototype-banner {
+  padding: 0.5rem 1rem;
+  background: var(--gray-900);
+  color: var(--white);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--secondary-dark);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
 }
 
 /* Typography */
@@ -110,23 +146,14 @@ button,
 }
 
 .hover-lift-sm:hover,
-.story-card:hover {
-  transform: var(--lift-sm);
-  box-shadow: var(--shadow);
-}
-
 .hover-lift:hover,
-.shadow-hover:hover,
-.resource-card:hover {
-  transform: var(--lift);
-  box-shadow: var(--shadow-lg);
-}
-
 .hover-lift-lg:hover,
+.shadow-hover:hover,
+.resource-card:hover,
+.story-card:hover,
 .impact-box:hover,
 .impact-card:hover {
-  transform: var(--lift-lg);
-  box-shadow: var(--shadow-xl);
+  border-color: var(--primary);
 }
 
 /* Header & Navigation */
@@ -333,10 +360,6 @@ header {
   transition: var(--transition);
 }
 
-#mission-vision i:hover {
-  transform: scale(1.2);
-}
-
 #call-to-action {
   background-color: var(--primary);
 }
@@ -460,10 +483,6 @@ header {
   transition: transform 0.5s ease;
 }
 
-.resource-card:hover .program-image-wrapper img {
-  transform: scale(1.05);
-}
-
 .program-category {
   position: absolute;
   top: 15px;
@@ -473,10 +492,6 @@ header {
 /* Image hover effects */
 .about-image img {
   transition: var(--transition);
-}
-
-.about-image img:hover {
-  transform: scale(1.05);
 }
 
 /* Social & Footer */
@@ -550,8 +565,6 @@ header {
 
 .donation-impact-preview:hover {
   border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(254, 71, 1, 0.1);
 }
 
 .section-title {
@@ -568,15 +581,12 @@ header {
 
 .preset-amount-btn:hover {
   border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(254, 71, 1, 0.2);
 }
 
 .preset-amount-btn.active {
   background-color: var(--primary);
   border-color: var(--primary);
   color: white;
-  transform: scale(1.02);
 }
 
 .custom-amount-wrapper .input-group-text {
@@ -608,8 +618,6 @@ header {
 
 .payment-methods-grid .payment-method-btn:hover {
   border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .payment-methods-grid .payment-method-btn.selected {
@@ -641,8 +649,6 @@ header {
 }
 
 .donate-now-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(254, 71, 1, 0.3);
   background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
 }
 
@@ -691,11 +697,6 @@ header {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
-.story-card-featured:hover {
-  transform: var(--lift);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
 .story-background-pattern {
   background: repeating-linear-gradient(45deg,
       transparent,
@@ -741,10 +742,6 @@ header {
   transition: var(--transition);
 }
 
-.testimonial-image img:hover {
-  transform: scale(1.1);
-}
-
 blockquote {
   font-style: italic;
   flex-grow: 1;
@@ -772,28 +769,10 @@ blockquote {
 }
 
 /* Animations */
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.05);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.animate__pulse:hover {
-  animation: pulse 1.5s infinite;
-}
-
 [data-animation] {
   opacity: 0;
   transform: translateY(30px);
-  transition: all 0.6s ease-out;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
 }
 
 [data-animation].animate__animated,
@@ -803,7 +782,7 @@ blockquote {
 }
 
 #testimonials [data-animation] {
-  transition: all 0.8s ease-out;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
 }
 
 #testimonials [data-animation].animate__animated {
@@ -814,7 +793,45 @@ blockquote {
 #testimonials .story-card-featured,
 #testimonials .story-card,
 #testimonials .story-card-mini {
-  will-change: transform, opacity;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  [data-animation],
+  [data-animation].animate__animated,
+  [data-animation].animation-completed {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hover-lift-sm:hover,
+  .hover-lift:hover,
+  .hover-lift-lg:hover,
+  .shadow-hover:hover,
+  .resource-card:hover,
+  .story-card:hover,
+  .impact-box:hover,
+  .impact-card:hover,
+  .preset-amount-btn.active,
+  .preset-amount-btn:hover,
+  .payment-methods-grid .payment-method-btn:hover,
+  .donate-now-btn:hover {
+    transform: none;
+  }
 }
 
 /* Responsive Design */

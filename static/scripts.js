@@ -6,7 +6,23 @@ class ChangeMakersAnimations {
     this.counters = document.querySelectorAll('.counter');
     this.animatedElements = document.querySelectorAll('[data-animation]');
     this.observers = new Map();
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion.addEventListener('change', () => this.handleReducedMotionChange());
     this.init();
+  }
+
+  handleReducedMotionChange() {
+    if (!this.reducedMotion.matches) return;
+
+    this.counters.forEach(counter => {
+      counter.textContent = counter.dataset.target || counter.textContent;
+    });
+    this.animatedElements.forEach(element => {
+      element.classList.remove('animate__animated');
+      element.classList.add('animation-completed');
+      element.style.opacity = '1';
+      element.style.transform = 'none';
+    });
   }
 
   // Counter animation with RAF for better performance
@@ -66,6 +82,14 @@ class ChangeMakersAnimations {
   }
 
   triggerAnimation(element) {
+    if (this.reducedMotion.matches) {
+      element.classList.remove('animate__animated');
+      element.classList.add('animation-completed');
+      element.style.opacity = '1';
+      element.style.transform = 'none';
+      return;
+    }
+
     const animationType = element.dataset.animation || 'fadeIn';
     const delay = element.dataset.delay || '';
     const classes = ['animate__animated', `animate__${animationType}`];
@@ -95,6 +119,18 @@ class ChangeMakersAnimations {
   }
 
   init() {
+    if (this.reducedMotion.matches) {
+      this.counters.forEach(counter => {
+        counter.textContent = counter.dataset.target || counter.textContent;
+      });
+      this.animatedElements.forEach(element => {
+        element.style.opacity = '1';
+        element.style.transform = 'none';
+        element.classList.add('animation-completed');
+      });
+      return;
+    }
+
     // Initialize counter observer
     if (this.counters.length) {
       const counterObserver = this.createObserver('counter', { threshold: 0.5 });
@@ -160,6 +196,9 @@ const Utils = {
           top: targetElement.offsetTop - 80,
           behavior: 'smooth'
         });
+        if (link.classList.contains('skip-link') && targetElement.hasAttribute('tabindex')) {
+          targetElement.focus({ preventScroll: true });
+        }
       }
     });
   },
@@ -184,7 +223,8 @@ class DonationModal {
     this.state = {
       amount: 25,
       frequency: 'one-time',
-      paymentMethod: null
+      paymentMethod: null,
+      mpesaConfigured: null
     };
 
     this.elements = {};
@@ -212,6 +252,26 @@ class DonationModal {
 
     // Initial update
     this.updateSummary();
+    this.checkMpesaAvailability();
+  }
+
+  async checkMpesaAvailability() {
+    const availability = document.getElementById('mpesa-availability');
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/config`);
+      if (!response.ok) throw new Error('Availability check failed');
+      const config = await response.json();
+      this.state.mpesaConfigured = config.mpesaConfigured === true;
+    } catch {
+      this.state.mpesaConfigured = false;
+    }
+
+    if (availability) {
+      availability.textContent = this.state.mpesaConfigured
+        ? 'M-Pesa can be tested with a configured Safaricom account.'
+        : 'M-Pesa is unavailable until server credentials are configured.';
+    }
+    this.updateDonateButton();
   }
 
   cacheElements() {
@@ -368,9 +428,14 @@ class DonationModal {
     const isValid = this.isValidDonation();
     this.elements.donateBtn.disabled = !isValid;
 
+    let label = isMpesa ? 'Enter Valid M-Pesa Number' : 'Select M-Pesa';
+    if (isMpesa && this.state.mpesaConfigured === false) {
+      label = 'M-Pesa Unavailable';
+    }
+
     const content = isValid
       ? `<i class="bi bi-heart-fill me-2"></i><span>Donate $${this.state.amount}</span><i class="bi bi-arrow-right ms-2"></i>`
-      : `<i class="bi bi-heart-fill me-2"></i><span>${isMpesa ? 'Enter Valid M-Pesa Number' : 'Select M-Pesa'}</span>`;
+      : `<i class="bi bi-heart-fill me-2"></i><span>${label}</span>`;
 
     this.elements.donateBtn.innerHTML = content;
   }
@@ -403,7 +468,8 @@ class DonationModal {
   }
 
   isValidDonation() {
-    return this.state.amount > 0 && this.state.paymentMethod === 'mpesa' &&
+    return this.state.amount > 0 && this.state.mpesaConfigured === true &&
+      this.state.paymentMethod === 'mpesa' &&
       /^254\d{9}$/.test(this.normalizePhoneNumber(this.elements.phoneInput?.value));
   }
 
@@ -473,7 +539,12 @@ class DonationModal {
   }
 
   reset() {
-    this.state = { amount: 25, frequency: 'one-time', paymentMethod: null };
+    this.state = {
+      amount: 25,
+      frequency: 'one-time',
+      paymentMethod: null,
+      mpesaConfigured: this.state.mpesaConfigured
+    };
 
     // Reset UI elements
     this.elements.presetBtns?.[0]?.classList.add('active');
@@ -511,4 +582,12 @@ document.addEventListener('DOMContentLoaded', () => {
   Utils.initBootstrap();
   Utils.initSmoothScrolling();
   Utils.initNavbarScrollEffect();
+
+  document.querySelectorAll('[data-demo-form]').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = form.dataset.demoForm || 'This form';
+      window.alert(`${name} is a prototype demo. Nothing was submitted.`);
+    });
+  });
 });

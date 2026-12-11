@@ -1,7 +1,15 @@
 const { readJson, sendJson } = require('./body');
+const { missingMpesaSettings } = require('../config');
 
 function createApiHandler({ donationService }) {
   return async function handleApi(request, response, url) {
+    if (request.method === 'GET' && url.pathname === '/api/config') {
+      sendJson(response, 200, {
+        mpesaConfigured: missingMpesaSettings().length === 0
+      });
+      return true;
+    }
+
     if (request.method === 'POST' && url.pathname === '/api/mpesa/stkpush') {
       try {
         const data = await readJson(request);
